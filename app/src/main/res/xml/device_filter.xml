@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Raspberry Pi Pico SDK stdio USB CDC: VID 0x2E8A, PID 0x000A (same as desktop pico_ports()). -->
+    <usb-device vendor-id="11914" product-id="10" />
+    <!-- RP2040 BOOTSEL (PICOBOOT + RPI-RP2 drive): PID 0x0003, used to load the RAM firmware. -->
+    <usb-device vendor-id="11914" product-id="3" />
+</resources>

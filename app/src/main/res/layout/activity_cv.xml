@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#000000">
+
+    <androidx.camera.view.PreviewView
+        android:id="@+id/previewView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <org.ee475.tagalong.ui.DetectionOverlay
+        android:id="@+id/overlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <TextView
+        android:id="@+id/cvStats"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|start"
+        android:layout_margin="8dp"
+        android:background="#A0000000"
+        android:fontFamily="monospace"
+        android:padding="6dp"
+        android:textColor="#FFFFFF"
+        android:textSize="11sp" />
+
+    <!-- Right-hand control column; bottom centre stays free for the steering readout. -->
+    <ScrollView
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:layout_gravity="end">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="6dp">
+
+            <Button
+                android:id="@+id/cvSelectButton"
+                style="@style/CvButton"
+                android:text="选中间的人" />
+
+            <Button
+                android:id="@+id/cvSoundSelButton"
+                style="@style/CvButton"
+                android:text="声音选人：开" />
+
+            <Button
+                android:id="@+id/cvCalibButton"
+                style="@style/CvButton"
+                android:text="标定（10 s）" />
+
+            <Button
+                android:id="@+id/cvStrategyButton"
+                style="@style/CvButton"
+                android:text="策略：打分" />
+
+            <Button
+                android:id="@+id/cvTolButton"
+                style="@style/CvButton"
+                android:text="容差 ±20°" />
+
+            <Button
+                android:id="@+id/cvLogButton"
+                style="@style/CvButton"
+                android:text="记录日志" />
+
+            <Button
+                android:id="@+id/cvModelButton"
+                style="@style/CvButton"
+                android:text="模型：Nano" />
+
+            <Button
+                android:id="@+id/cvEngineButton"
+                style="@style/CvButton"
+                android:text="引擎：XNNPACK" />
+
+            <Button
+                android:id="@+id/cvFlipButton"
+                style="@style/CvButton"
+                android:text="画面：正常" />
+
+            <Button
+                android:id="@+id/cvBackButton"
+                style="@style/CvButton"
+                android:text="返回" />
+        </LinearLayout>
+    </ScrollView>
+</FrameLayout>
