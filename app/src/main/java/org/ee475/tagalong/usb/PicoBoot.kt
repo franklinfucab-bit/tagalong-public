@@ -25,8 +25,9 @@ object PicoBoot {
     const val PID_APP = 0x000A
     const val PID_BOOTSEL = 0x0003
 
-    /** sha256 of SEN0325-Pico-Setup/firmware/sen0325_setup-RAM.uf2 in SHA256SUMS.txt (v0.6-RX2). */
-    const val RAM_UF2_SHA256 = "76470847618d44065001eba3615cf49e19e858a27839dd09543700e7d8471151"
+    /** sha256 of assets/sen0325_setup-v0.8-DRIVE-RAM.uf2 (built from tagalong-follow/firmware/sen0325-drive). */
+    const val RAM_UF2_SHA256 = "aaf7e08037d7bee3a6f42dca6bd14c995add73be7efa31004dc0a72373bf1ab2"
+    const val RAM_UF2_ASSET = "sen0325_setup-v0.8-DRIVE-RAM.uf2"
 
     private const val SRAM_START = 0x20000000L
     private const val SRAM_END = 0x20042000L

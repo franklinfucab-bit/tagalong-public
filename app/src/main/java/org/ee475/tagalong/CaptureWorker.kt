@@ -138,6 +138,15 @@ class CaptureWorker(
             listener.onStatus("已连接：" + banner.substringBefore(';'))
             PicoProtocol.prepare(link, CENTER_HZ.getValue(profile), listener::onLog)
             var failures = 0
+            // M1 cart link: sends DRIVE only while a test sequence keeps a fresh command (CartDrive).
+            val cartSender = Thread({
+                try {
+                    while (running && !Thread.currentThread().isInterrupted) {
+                        try { CartDrive.pump(link) } catch (e: Exception) { listener.onLog("DRIVE 发送失败：${e.message}") }
+                        Thread.sleep(CartDrive.PUMP_PERIOD_MS)
+                    }
+                } catch (_: InterruptedException) {}
+            }, "cart-drive").apply { isDaemon = true; start() }
             try {
                 while (running) {
                     handleTrialRequests()
@@ -196,6 +205,10 @@ class CaptureWorker(
                     sleep(INTER_CAPTURE_WAIT_MS)
                 }
             } finally {
+                cartSender.interrupt()
+                try { cartSender.join(300) } catch (_: InterruptedException) {}
+                CartDrive.stop("采集停止")
+                try { link.write("DRIVE STOP") } catch (_: Exception) {}
                 try { link.write("STOP") } catch (_: Exception) {}
             }
         }
@@ -221,9 +234,9 @@ class CaptureWorker(
     /** BOOTSEL device: load the bundled, hash-checked RAM firmware; flash is not touched. */
     private fun loadRamFirmware(device: UsbDevice) {
         firmwareLoads++
-        listener.onStatus("加载 RAM 固件 v0.6-RX2…（第 $firmwareLoads 次）")
+        listener.onStatus("加载 RAM 固件 v0.8-DRIVE…（第 $firmwareLoads 次）")
         val image = ramImage ?: PicoBoot.parseRamUf2(
-            appContext.assets.open("sen0325_setup-RAM.uf2").use { it.readBytes() },
+            appContext.assets.open(PicoBoot.RAM_UF2_ASSET).use { it.readBytes() },
         ).also { ramImage = it }
         PicoBoot.loadAndRun(usb, device, image, listener::onLog)
         listener.onStatus("RAM 固件已启动，等待串口…")

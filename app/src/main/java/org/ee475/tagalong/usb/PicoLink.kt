@@ -135,10 +135,14 @@ class PicoLink(private val port: UsbSerialPort) : Closeable, SerialInputOutputMa
         }
     }
 
+    // Synchronized: the capture thread (RECORD/STOP) and the cart sender (DRIVE) share the port;
+    // each command line must reach the Pico in one piece.
+    @Synchronized
     fun write(command: String) {
         port.write((command + "\n").toByteArray(Charsets.US_ASCII), WRITE_TIMEOUT_MS)
     }
 
+    @Synchronized
     fun writeRaw(bytes: ByteArray) {
         port.write(bytes, WRITE_TIMEOUT_MS)
     }

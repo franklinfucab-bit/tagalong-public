@@ -41,9 +41,11 @@ object PicoProtocol {
         while (System.nanoTime() < deadline && !cancelled()) {
             val line = link.readLine(minOf(deadline, System.nanoTime() + 150 * MS), discardOverlong = true)
             if (line != null) {
-                if (line.startsWith("SEN0325_SETUP v0.6;") || line.startsWith("SEN0325_SETUP v0.7")) return line
-                if (line.startsWith("SEN0325_SETUP v0.5;")) {
-                    throw UnknownFirmwareException("旧固件 v0.5")
+                // Only v0.8-DRIVE (v0.7-LINK + cart forwarding) is accepted; v0.5/v0.6/v0.7 still in
+                // RAM or flash are replaced by the bundled RAM image, like any other firmware.
+                if (line.startsWith("SEN0325_SETUP v0.8-DRIVE;")) return line
+                if (line.startsWith("SEN0325_SETUP v")) {
+                    throw UnknownFirmwareException("固件 " + line.substringAfter("SEN0325_SETUP ").substringBefore(';') + "，需要 v0.8-DRIVE")
                 }
             }
             if (System.nanoTime() > nextHelp) {
@@ -51,7 +53,7 @@ object PicoProtocol {
                 nextHelp = System.nanoTime() + 800 * MS
             }
         }
-        throw UnknownFirmwareException("没有收到 SEN0325_SETUP v0.6/v0.7 固件标识")
+        throw UnknownFirmwareException("没有收到 SEN0325_SETUP v0.8-DRIVE 固件标识")
     }
 
     /** Same opening commands as Session.stream() for a beacon profile. */

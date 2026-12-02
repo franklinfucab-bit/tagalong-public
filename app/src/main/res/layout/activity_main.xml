@@ -61,6 +61,55 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="小车测试（M1）：先开始采集；第一次请把车架空。小车接 Pico GP0(TX)/GP1(RX)/GND" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/cartFbButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="前进/后退" />
+
+            <Button
+                android:id="@+id/cartLeftButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="左转" />
+
+            <Button
+                android:id="@+id/cartRightButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="右转" />
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/cartStopButton"
+            android:layout_width="match_parent"
+            android:layout_height="64dp"
+            android:backgroundTint="#D32F2F"
+            android:text="小车 STOP"
+            android:textColor="#FFFFFF"
+            android:textSize="20sp" />
+
+        <TextView
+            android:id="@+id/cartText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="小车：未发送"
+            android:textSize="12sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:text="信标：间隙测试 18–22 kHz (coded-gap)" />
 

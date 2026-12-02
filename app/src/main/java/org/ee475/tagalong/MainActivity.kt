@@ -97,7 +97,41 @@ class MainActivity : AppCompatActivity(), CaptureWorker.Listener {
         }
         setupUpdater()
         setupBeacon()
+        setupCart()
         Remote.main = remotePanel
+    }
+
+    // ---- M1 cart test (phone -> Pico v0.8-DRIVE -> UART -> cart), same moves as test_drive.py ----
+
+    private val cartTicker = object : Runnable {
+        override fun run() {
+            val on = worker != null
+            for (id in intArrayOf(R.id.cartFbButton, R.id.cartLeftButton, R.id.cartRightButton)) findViewById<Button>(id).isEnabled = on
+            findViewById<TextView>(R.id.cartText).text = CartDrive.status + "  ·  已发送 DRIVE ${CartDrive.sent} 次" +
+                if (on) "" else "\n（先点开始采集：命令经过 Pico 转发）"
+            statusText.postDelayed(this, 300)
+        }
+    }
+
+    private fun setupCart() {
+        findViewById<Button>(R.id.cartFbButton).setOnClickListener { cartTest("fb") }
+        findViewById<Button>(R.id.cartLeftButton).setOnClickListener { cartTest("left") }
+        findViewById<Button>(R.id.cartRightButton).setOnClickListener { cartTest("right") }
+        findViewById<Button>(R.id.cartStopButton).setOnClickListener { CartDrive.stop("按了 STOP") }
+        statusText.post(cartTicker)
+    }
+
+    /** w > 0 turns LEFT (cart firmware convention). Speeds are the teammate's safe defaults. */
+    private fun cartTest(which: String): String {
+        if (worker == null) return "先开始采集（Pico 要连上）"
+        val steps = when (which) {
+            "fb" -> listOf(Triple(0f, 0f, 1.0), Triple(0.10f, 0f, 2.0), Triple(0f, 0f, 1.0), Triple(-0.10f, 0f, 2.0), Triple(0f, 0f, 1.0))
+            "left" -> listOf(Triple(0f, 0f, 0.5), Triple(0f, 0.5f, 1.5), Triple(0f, 0f, 0.5))
+            "right" -> listOf(Triple(0f, 0f, 0.5), Triple(0f, -0.5f, 1.5), Triple(0f, 0f, 0.5))
+            else -> return "未知测试"
+        }
+        CartDrive.runSequence(mapOf("fb" to "前进/后退", "left" to "左转", "right" to "右转")[which]!!, steps)
+        return "小车测试开始：$which"
     }
 
     // ---- Beacon mode (this phone is carried by the followed person) ----
@@ -157,6 +191,10 @@ class MainActivity : AppCompatActivity(), CaptureWorker.Listener {
             add("trial", "录制 60 s 试验", trialButton.isEnabled)
             add("trial_stop", "结束录制", trialStopButton.isEnabled)
             add("cv", "打开相机界面", Remote.cv == null)
+            add("cart_fb", "小车：前进/后退", worker != null)
+            add("cart_left", "小车：左转", worker != null)
+            add("cart_right", "小车：右转", worker != null)
+            add("cart_stop", "小车 STOP", true)
             add("beacon", if (BeaconService.playing) "停止信标" else "信标：播放", worker == null || BeaconService.playing,
                 BeaconService.playing)
             return JSONObject().put("buttons", list)
@@ -193,6 +231,10 @@ class MainActivity : AppCompatActivity(), CaptureWorker.Listener {
                 "trial_stop" -> trialStopButton
                 "rx4" -> { dspCheck.toggle(); return if (dspCheck.isChecked) "RX4 已打开" else "RX4 已关闭" }
                 "beacon" -> return toggleBeacon()
+                "cart_fb" -> return cartTest("fb")
+                "cart_left" -> return cartTest("left")
+                "cart_right" -> return cartTest("right")
+                "cart_stop" -> { CartDrive.stop("网页 STOP"); return "小车已停止" }
                 "flip" -> { flipCheck.toggle(); return if (flipCheck.isChecked) "声音方向已翻转，建议重新标定" else "声音方向不翻转，建议重新标定" }
                 "cv" -> {
                     if (Remote.cv != null) return "相机界面已经开着"
@@ -367,6 +409,7 @@ class MainActivity : AppCompatActivity(), CaptureWorker.Listener {
     }
 
     override fun onDestroy() {
+        CartDrive.stop("App 关闭")
         if (Remote.main === remotePanel) Remote.main = null
         fileServer?.stop()
         stopCapture()
